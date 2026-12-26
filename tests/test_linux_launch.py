@@ -14,9 +14,9 @@ INSIDE = Path("/var/lib/flatpak/app/org.zdoom.UZDoom/current/active/files/bin/uz
 EXPORTED = Path("/var/lib/flatpak/exports/bin/org.zdoom.UZDoom")
 
 
-def _command(exe, preset, prefix=""):
+def _command(exe, preset, prefix="", env=None):
     engine = Engine(id="e", name="E", path=exe, config_dir=None, family="ZDoom")
-    return launch.build_command(Options(Path("o"), {"e": engine}, "e", [preset], "", {}, prefix, ["S"]), preset, {})
+    return launch.build_command(Options(Path("o"), {"e": engine}, "e", [preset], "", {}, prefix, ["S"]), preset, env or {})
 
 
 def _preset(mods=(), **more):
@@ -32,6 +32,13 @@ def test_a_flatpak_port_runs_in_its_sandbox_with_the_presets_folders(exe):
                              "--filesystem=/run/media/deck/SD/iwads"]
     assert cmd.argv[at + 1] == "-iwad"
     assert cmd.program is None
+
+
+def test_a_flatpak_port_can_reach_steams_game_mode():
+    cmd = _command(EXPORTED, _preset(), env={"GAMESCOPE_WAYLAND_DISPLAY": "gamescope-0"})
+    at = cmd.argv.index("org.zdoom.UZDoom")
+    assert cmd.argv[at - 2:at] == ["--filesystem=/run/media/deck/SD/iwads", "--filesystem=xdg-run/gamescope-0:ro"]
+    assert not any("xdg-run" in a for a in _command(EXPORTED, _preset()).argv)
 
 
 def test_a_config_without_a_folder_is_not_shared_with_the_sandbox():

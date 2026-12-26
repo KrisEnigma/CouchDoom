@@ -28,6 +28,10 @@ Non-Steam Game" and browse to it. It then starts from Game Mode like any other
 game. UZDoom, GZDoom, DoomRunner and RetroDECK from Discover are detected
 automatically.
 
+If UZDoom says "Simultaneous input from a gamepad and keyboard detected", Steam
+is sending both. In Game Mode, open CouchDoom's controller settings and choose
+the "Gamepad" layout.
+
 Optional library art is included in the steam-deck folder:
   capsule.png (600x900)   wide.png (920x430)   hero.png (1920x620)
   logo.png (1262x163)     icon.png (256x256)

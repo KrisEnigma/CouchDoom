@@ -307,7 +307,7 @@ def flatpak_app(exe: Path) -> tuple[str, Path] | None:
     return (m[2] or m[3], Path(m[1]) / "app" / (m[2] or m[3])) if m else None
 
 
-def _flatpak_run(app: str, preset: Preset, config: Path | None) -> list[str]:
+def _flatpak_run(app: str, preset: Preset, config: Path | None, env: dict[str, str]) -> list[str]:
     """How DoomRunner starts a Flatpak port. The program inside can't run on its own, as its libraries are only there in
     the sandbox, and the sandbox hides the player's folders: each one the preset uses is shared for this game."""
     files = [preset.iwad, config, *load_order(preset)]
@@ -320,7 +320,12 @@ def _flatpak_run(app: str, preset: Preset, config: Path | None) -> list[str]:
         if not any(Path(folder).is_relative_to(top) for top in (own, *shared)):
             shared.append(folder)
     escaped = (folder.replace("\\", "\\\\").replace(":", "\\:") for folder in shared)
-    return ["flatpak", "run", *(f"--filesystem={folder}" for folder in escaped), app]
+    shares = [f"--filesystem={folder}" for folder in escaped]
+    # Steam's Game Mode (gamescope) hooks into the port's Vulkan. Out of reach in the sandbox, it stops the game with
+    # "Hooking has failed somewhere!".
+    if gamescope := Path(env.get("GAMESCOPE_WAYLAND_DISPLAY", "")).name:
+        shares.append(f"--filesystem=xdg-run/{gamescope}:ro")
+    return ["flatpak", "run", *shares, app]
 
 
 def allow_running(program: Path | None) -> None:
@@ -401,7 +406,7 @@ def build_command(opts: Options, preset: Preset, base_env: dict[str, str] | None
     argv += split_args(opts.global_args, strict=False)
     argv += split_args(preset.additional_args, strict=False)
 
-    start = _flatpak_run(flatpak[0], preset, cfg) if flatpak else [str(engine.path)]
+    start = _flatpak_run(flatpak[0], preset, cfg, env) if flatpak else [str(engine.path)]
     cwd = engine.path.parent
     if flatpak and not cwd.is_dir():
         cwd = None  # an update of the app replaced the folder
