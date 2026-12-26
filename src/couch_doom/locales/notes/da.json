@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "Rettet på Linux og Steam Deck: når CouchDoom havde opdateret sig selv, kunne spil lukke med det samme, indtil du lukkede CouchDoom og åbnede det igen.",
-    "Det vigtigste i udgivelsesnoterne står nu med fed skrift, så de er hurtigere at læse.",
-    "Rettet: når du skiftede sprog, blev noterne i opdateringsbeskeden på det gamle, indtil du genstartede CouchDoom."
+  "1.4.7": [
+    "Rettet på Linux og Steam Deck: UZDoom og GZDoom fra Discover eller Flathub kunne vise fejlen “Hooking has failed somewhere!”, når de blev startet fra Steams spiltilstand.",
+    "Opdateringsbeskeden vises ikke længere, når en version ikke ændrer noget på dit system. Du kan stadig installere den fra Hjælp."
   ]
 }

@@ -246,6 +246,33 @@ def test_update_notice_names_the_skipped_releases(monkeypatch):
         assert update.check("1.4.1", force=True) is None
 
 
+def test_a_release_for_other_systems_makes_no_notice(monkeypatch):
+    from couch_doom import update
+
+    def release(version, mark=""):
+        return {"tag_name": f"v{version}", "html_url": "https://github.com/x", "body": f"**New in {version}**\n{mark}\n\n- One.\n"}
+    linux = "<!-- only: linux -->"
+    releases = [release("9.2.0", linux), release("9.1.0", "<!-- only: linux, macos -->"), release("9.0.0")]
+    monkeypatch.setattr(update, "_fetch_latest", lambda: releases[0])
+    monkeypatch.setattr(update, "_fetch_all", lambda: releases)
+
+    def reminds(current, platform, **more):
+        info = update.check(current, platform=platform, **more)
+        assert info["notes"] == ["One."]  # Help can still install it
+        return info["remind"]
+    assert not reminds("9.0.0", "windows-x64")
+    assert reminds("9.0.0", "linux-x64")
+    assert reminds("9.0.0", "macos-arm64")  # 9.1.0 has something for it
+    assert not reminds("9.1.0", "macos-arm64")
+    assert reminds("8.0.0", "windows-x64")  # 9.0.0 is for everyone
+    assert reminds("9.0.0", "windows-x64", force=True)
+
+    def offline():
+        raise OSError("offline")
+    monkeypatch.setattr(update, "_fetch_all", offline)
+    assert reminds("9.0.0", "windows-x64")
+
+
 def test_bold_stays_in_the_notes_and_other_markup_goes():
     from couch_doom.update import bold_only, whats_new as from_release
 

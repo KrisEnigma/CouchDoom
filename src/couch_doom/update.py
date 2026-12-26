@@ -123,6 +123,27 @@ def _between(current: str, latest: str) -> list[str]:
     return sorted((t for t in tags if is_newer(t, current) and is_newer(latest, t)), key=parse_version)
 
 
+_ONLY = re.compile(r"<!-- only: ([a-z, ]+) -->")  # in a release's notes, when it changes nothing on the other systems
+
+
+def _elsewhere(body: str, target: str | None) -> bool:
+    only = _ONLY.search(body)
+    return bool(target and only and target.split("-")[0] not in re.findall("[a-z]+", only[1]))
+
+
+def _nothing_here(current: str, latest: str, body: str, target: str | None) -> bool:
+    """Whether every release since this copy's is for other systems, so the notice can stay quiet."""
+    if not _elsewhere(body, target):
+        return False
+    try:
+        return all(_elsewhere(str(r.get("body") or ""), target) for r in _fetch_all()
+                   if not r.get("draft") and not r.get("prerelease")
+                   and is_newer(str(r["tag_name"]), current) and is_newer(latest, str(r["tag_name"])))
+    except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError) as exc:
+        log.write("release list failed", f"{type(exc).__name__}: {exc}")
+        return False
+
+
 def _release_asset(data: dict, tag: str, target: str | None) -> ReleaseAsset | None:
     if not target:
         return None
@@ -194,7 +215,8 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
     """Release metadata, including whether the displayed notes omit extra entries.
 
     `force` offers the latest release again when it matches `current`. A newer local build is left alone.
-    A release the player skipped is returned with remind set false, so Help can still install it.
+    A release the player skipped, or one only for other systems, is returned with remind set false, so Help can
+    still install it.
     """
     if disabled() and not force:
         return None
@@ -227,6 +249,9 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
         log.write("update check", f"Reinstalling {version}.")
     if switching:
         log.write("update check", f"This {_platform.machine()} build is running on {native_machine()}; offering {target} of {version}.")
+    if not held and not switching and not force and _nothing_here(current, version, body, target):
+        held = True
+        log.write("update check", f"{version} changes nothing on this system.")
     language = i18n.current_language()  # it can change while the translation downloads
     english = whats_new(body, version)
     notes = _in_language(tag, version, english, language)

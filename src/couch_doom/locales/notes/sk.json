@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "Opravené v Linuxe a na Steam Decku: keď sa CouchDoom sám aktualizoval, hry sa mohli hneď zatvárať, kým ste ho nezavreli a znova neotvorili.",
-    "Dôležité časti poznámok k vydaniam sú teraz tučným písmom, takže sa čítajú rýchlejšie.",
-    "Opravené: po zmene jazyka zostali poznámky v oznámení o aktualizácii v predchádzajúcom jazyku, kým ste CouchDoom nereštartovali."
+  "1.4.7": [
+    "Opravené v Linuxe a na Steam Decku: UZDoom a GZDoom z Discoveru alebo Flathubu mohli pri spustení z herného režimu Steamu zobraziť chybu „Hooking has failed somewhere!“.",
+    "Oznámenie o aktualizácii sa teraz nezobrazí, keď nová verzia nič nemení vo vašom systéme. Nainštalovať ju môžete naďalej z Pomoci."
   ]
 }

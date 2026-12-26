@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "修复（Linux 和 Steam Deck）：在 CouchDoom 内完成更新后，游戏可能会立即关闭，直到你关闭并重新打开 CouchDoom。",
-    "更新说明的重点内容现在以粗体显示，读起来更快。",
-    "修复：更改语言后，更新通知中的更新说明仍显示为原来的语言，直到重新启动 CouchDoom。"
+  "1.4.7": [
+    "修复（Linux 和 Steam Deck）：通过 Discover 或 Flathub 安装的 UZDoom 和 GZDoom 从 Steam 游戏模式启动时，可能会显示“Hooking has failed somewhere!”错误。",
+    "如果某个版本对你的系统没有任何更改，更新通知现在不再弹出。你仍可在“帮助”中安装该版本。"
   ]
 }

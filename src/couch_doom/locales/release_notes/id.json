@@ -1,4 +1,8 @@
 {
+  "1.4.7": [
+    "**Diperbaiki di Linux dan Steam Deck**: UZDoom dan GZDoom dari Discover atau Flathub bisa menampilkan galat “Hooking has failed somewhere!” saat dijalankan dari Mode Game Steam.",
+    "Pemberitahuan pembaruan kini **tidak muncul** jika sebuah rilis tidak mengubah apa pun di sistem Anda. Anda tetap bisa memasangnya dari Bantuan."
+  ],
   "1.4.6": [
     "**Diperbaiki di Linux dan Steam Deck**: setelah CouchDoom memperbarui dirinya, game bisa langsung tertutup sampai Anda menutup dan membuka kembali CouchDoom.",
     "Bagian penting dalam catatan rilis kini **dicetak tebal**, jadi lebih cepat dibaca.",

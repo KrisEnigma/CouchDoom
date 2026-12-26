@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "Javítva Linuxon és Steam Decken: miután a CouchDoom frissítette magát, a játékok azonnal bezáródhattak, amíg be nem zártad és újra meg nem nyitottad a CouchDoomot.",
-    "A kiadási jegyzetek lényeges részei mostantól félkövérek, így gyorsabban olvashatók.",
-    "Javítva: nyelvváltás után a frissítési értesítés jegyzetei a CouchDoom újraindításáig a régi nyelven maradtak."
+  "1.4.7": [
+    "Javítva Linuxon és Steam Decken: a Discoverből vagy a Flathubról telepített UZDoom és GZDoom „Hooking has failed somewhere!” hibát jeleníthetett meg, ha a Steam játékmódjából indítottad.",
+    "A frissítési értesítés mostantól nem jelenik meg, ha egy verzió semmit sem változtat a rendszereden. A Súgóból továbbra is telepítheted."
   ]
 }

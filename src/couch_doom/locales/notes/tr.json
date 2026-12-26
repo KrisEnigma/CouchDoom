@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "Linux ve Steam Deck'te düzeltildi: CouchDoom kendini güncelledikten sonra, sen CouchDoom'u kapatıp yeniden açana kadar oyunlar hemen kapanabiliyordu.",
-    "Sürüm notlarının önemli kısımları artık kalın yazıyla gösteriliyor, böylece daha hızlı okunuyor.",
-    "Düzeltildi: dili değiştirdikten sonra güncelleme bildirimindeki notlar, CouchDoom yeniden başlatılana kadar eski dilde kalıyordu."
+  "1.4.7": [
+    "Linux ve Steam Deck'te düzeltildi: Discover veya Flathub'dan kurulan UZDoom ve GZDoom, Steam'in Oyun Modu'ndan başlatıldığında “Hooking has failed somewhere!” hatasını gösterebiliyordu.",
+    "Bir sürüm sisteminde hiçbir şeyi değiştirmiyorsa güncelleme bildirimi artık görünmüyor. O sürümü yine de Yardım'dan kurabilirsin."
   ]
 }

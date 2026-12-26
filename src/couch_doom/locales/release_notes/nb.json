@@ -1,4 +1,8 @@
 {
+  "1.4.7": [
+    "**Rettet på Linux og Steam Deck**: UZDoom og GZDoom fra Discover eller Flathub kunne vise feilen «Hooking has failed somewhere!» når de ble startet fra spillmodusen i Steam.",
+    "Oppdateringsvarselet **vises ikke** lenger når en versjon ikke endrer noe på systemet ditt. Du kan fortsatt installere den fra Hjelp."
+  ],
   "1.4.6": [
     "**Rettet på Linux og Steam Deck**: etter at CouchDoom hadde oppdatert seg selv, kunne spill lukke seg med en gang, helt til du lukket CouchDoom og åpnet det igjen.",
     "Det viktigste i versjonsnotatene står nå **med fet skrift**, så de er raskere å lese.",

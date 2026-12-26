@@ -1,6 +1,11 @@
 # Changelog
 
-Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it. A little **bold** in a bullet helps to scan it: the label before its colon, or a few words. The app draws it, and the translations in `src/couch_doom/locales/release_notes` mark the same thing. After editing those, run `packaging/plain_notes.py`.
+Each release's notes on GitHub are its own section below, behind the download instructions in `packaging/release-header.md`. Keep the `**New in X.Y.Z**` heading format: the release workflow and the in-app update notice both look for it. A little **bold** in a bullet helps to scan it: the label before its colon, or a few words. The app draws it, and the translations in `src/couch_doom/locales/release_notes` mark the same thing. After editing those, run `packaging/plain_notes.py`. When a release only changes something on some systems, add a line such as `<!-- only: linux -->` under its heading (`windows`, `macos`, `linux`, with commas): the update notice stays quiet on the others, and Help still offers it.
+
+**New in 1.4.7**
+
+- **Fixed on Linux and Steam Deck**: UZDoom and GZDoom from Discover or Flathub could show a "Hooking has failed somewhere!" error when started from Steam's Game Mode.
+- The update notice now **stays quiet** when a release changes nothing on your system. You can still install it from Help.
 
 **New in 1.4.6**
 

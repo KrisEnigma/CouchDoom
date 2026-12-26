@@ -1,4 +1,8 @@
 {
+  "1.4.7": [
+    "**Korjattu Linuxissa ja Steam Deckissä**: Discoverista tai Flathubista asennetut UZDoom ja GZDoom saattoivat näyttää virheen ”Hooking has failed somewhere!”, kun ne käynnistettiin Steamin pelitilasta.",
+    "Päivitysilmoitus **ei enää näy**, kun versio ei muuta mitään järjestelmässäsi. Voit silti asentaa sen Ohjeesta."
+  ],
   "1.4.6": [
     "**Korjattu Linuxissa ja Steam Deckissä**: kun CouchDoom oli päivittänyt itsensä, pelit saattoivat sulkeutua heti, kunnes suljit sen ja avasit sen uudelleen.",
     "Julkaisutietojen tärkeimmät kohdat ovat nyt **lihavoituina**, joten ne on nopeampi lukea.",

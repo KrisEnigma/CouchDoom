@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "Naprawiono w systemie Linux i na Steam Decku: gdy CouchDoom sam się zaktualizował, gry mogły się od razu zamykać, dopóki go nie zamknięto i nie otwarto ponownie.",
-    "Najważniejsze fragmenty informacji o wydaniach są teraz pogrubione, więc czyta się je szybciej.",
-    "Naprawiono: po zmianie języka informacje w powiadomieniu o aktualizacji pozostawały w poprzednim języku aż do ponownego uruchomienia CouchDoom."
+  "1.4.7": [
+    "Naprawiono w systemie Linux i na Steam Decku: UZDoom i GZDoom z Discover lub Flathub mogły wyświetlać błąd „Hooking has failed somewhere!” po uruchomieniu w trybie gry Steam.",
+    "Powiadomienie o aktualizacji nie pojawia się już, gdy wydanie niczego nie zmienia w Twoim systemie. Takie wydanie nadal możesz zainstalować z Pomocy."
   ]
 }

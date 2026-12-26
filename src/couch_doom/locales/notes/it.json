@@ -1,7 +1,6 @@
 {
-  "1.4.6": [
-    "Corretto su Linux e Steam Deck: dopo che CouchDoom si era aggiornato, i giochi potevano chiudersi subito finché non lo chiudevi e riaprivi.",
-    "Le note di versione ora hanno le parti importanti in grassetto, così si leggono più in fretta.",
-    "Corretto: dopo aver cambiato lingua, le note nell'avviso di aggiornamento restavano in quella precedente fino al riavvio di CouchDoom."
+  "1.4.7": [
+    "Corretto su Linux e Steam Deck: UZDoom e GZDoom installati da Discover o Flathub potevano mostrare l'errore “Hooking has failed somewhere!” se avviati dalla modalità Gioco di Steam.",
+    "L'avviso di aggiornamento ora non compare quando una versione non cambia nulla sul tuo sistema. Puoi comunque installarla da Aiuto."
   ]
 }

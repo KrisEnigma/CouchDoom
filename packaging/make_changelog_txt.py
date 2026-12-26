@@ -11,7 +11,7 @@ def convert(source: str) -> str:
     lines = source.splitlines()
     output = ["CouchDoom Changelog", "===================", ""]
     for line in lines:
-        if line == "# Changelog" or line.startswith("Each release's notes on GitHub"):
+        if line == "# Changelog" or line.startswith(("Each release's notes on GitHub", "<!--")):
             continue
 
         heading = re.fullmatch(r"\*\*New in ([^*]+)\*\*", line)
