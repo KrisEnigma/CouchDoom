@@ -89,7 +89,20 @@ Do not open the built app to smoke-test it. It starts fullscreen on the real lib
 
 The app is ad-hoc signed. macOS may block the first open. Right-click the app and choose Open, or System Settings → Privacy & Security → Open Anyway.
 
-A disk image is not part of a personal build. `create-dmg` runs only in the release workflow.
+A disk image is not part of a personal build. `create-dmg` runs only for releases.
+
+## When GitHub has no Mac free for a release
+
+The Apple Silicon job is sometimes cancelled because GitHub has no machine for it. Try it again a few times first: `gh run rerun RUN_ID --failed`.
+
+If it keeps failing, build that package on your own Mac:
+
+1. Create a draft release for the version, on the same commit as the other packages: `gh release create vX.Y.Z --draft --target FULL_COMMIT --title "CouchDoom vX.Y.Z" --notes-file notes.md`. Write the notes the way the publish job in `release.yml` does.
+2. On the Mac, run `packaging/build-mac.sh COMMIT`. It builds a clean copy of that commit, checks it, and uploads the ZIP, the DMG and their checksums to the draft. Without `gh` signed in, it opens the folder and the releases page so you can add them by hand.
+3. Download the other packages from the release run with `gh run download RUN_ID` and add them to the draft.
+4. Publish the draft when it has all 14 files. That creates the tag, which starts another release run. Cancel that run, or it can replace the files with new builds.
+
+The script needs Homebrew and Xcode's command line tools. It makes the package for the kind of Mac it runs on. `NO_UPLOAD=1` leaves the files in `~/Downloads`.
 
 ## Warnings that are not failures
 
