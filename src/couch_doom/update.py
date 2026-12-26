@@ -240,7 +240,8 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
     # and Rosetta retranslates that whole app the first time the new files run.
     target = platform or asset_for_platform(sys.platform, native_machine())
     same = parse_version(version) == parse_version(current)
-    switching = platform is None and process_is_translated() and same
+    wrong_build = platform is None and process_is_translated()
+    switching = wrong_build and same
     if not is_newer(version, current) and not switching and not (force and same):
         if not held:
             log.write("update check", f"Current version {current}; latest release is {version}.")
@@ -249,7 +250,7 @@ def check(current: str, skipped: str | None = None, *, platform: str | None = No
         log.write("update check", f"Reinstalling {version}.")
     if switching:
         log.write("update check", f"This {_platform.machine()} build is running on {native_machine()}; offering {target} of {version}.")
-    if not held and not switching and not force and _nothing_here(current, version, body, target):
+    if not held and not wrong_build and not force and _nothing_here(current, version, body, target):
         held = True
         log.write("update check", f"{version} changes nothing on this system.")
     language = i18n.current_language()  # it can change while the translation downloads

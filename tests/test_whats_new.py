@@ -253,6 +253,7 @@ def test_a_release_for_other_systems_makes_no_notice(monkeypatch):
         return {"tag_name": f"v{version}", "html_url": "https://github.com/x", "body": f"**New in {version}**\n{mark}\n\n- One.\n"}
     linux = "<!-- only: linux -->"
     releases = [release("9.2.0", linux), release("9.1.0", "<!-- only: linux, macos -->"), release("9.0.0")]
+    monkeypatch.setattr(update, "disabled", lambda: False)
     monkeypatch.setattr(update, "_fetch_latest", lambda: releases[0])
     monkeypatch.setattr(update, "_fetch_all", lambda: releases)
 
@@ -266,6 +267,10 @@ def test_a_release_for_other_systems_makes_no_notice(monkeypatch):
     assert not reminds("9.1.0", "macos-arm64")
     assert reminds("8.0.0", "windows-x64")  # 9.0.0 is for everyone
     assert reminds("9.0.0", "windows-x64", force=True)
+    with monkeypatch.context() as intel_copy_on_apple_silicon:
+        intel_copy_on_apple_silicon.setattr(update, "process_is_translated", lambda: True)
+        intel_copy_on_apple_silicon.setattr(update, "asset_for_platform", lambda *_: "macos-arm64")
+        assert reminds("9.1.0", None)  # the release brings nothing new, but this is still the wrong download
 
     def offline():
         raise OSError("offline")
