@@ -1,6 +1,6 @@
 {
   "1.4.7": [
     "Rettet på Linux og Steam Deck: UZDoom og GZDoom fra Discover eller Flathub kunne vise fejlen “Hooking has failed somewhere!”, når de blev startet fra Steams spiltilstand.",
-    "Opdateringsbeskeden vises ikke længere, når en version ikke ændrer noget på dit system. Du kan stadig installere den fra Hjælp."
+    "Opdateringsbeskeden vises ikke længere, når en version ikke ændrer noget på dit system. Du kan stadig installere versionen fra Hjælp."
   ]
 }
