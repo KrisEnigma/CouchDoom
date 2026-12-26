@@ -49,7 +49,7 @@ from .options import Options, OptionsError, Preset, prepare, unpack
 from .endoom import Endoom, find_endoom
 from .scriptfont import RichFont, ScriptFont, break_spaceless, is_arabic, is_cjk, needs_complex_shaping, wrap_bold
 from .readme import Readme, beside_stamp, find_readme, override_applies, stamp_needs_reread
-from .sfx import Sfx
+from .sfx import Sfx, let_sounds_end_alone
 from .sources import SOURCES, Choice
 from .state import State
 from .theme import HOUSE, PALETTES, Theme, contrast_ratio, from_art, theme_for_palette
@@ -1848,6 +1848,7 @@ class App:
                 pygame.mixer.init(44100, 32, 2, 1024)
             except pygame.error:
                 return
+        let_sounds_end_alone()
         pygame.mixer.set_num_channels(8)
         pygame.mixer.set_reserved(3)
         self.music = MusicPlayer(self.soundfont, tuple(pygame.mixer.Channel(c) for c in MUSIC_CHANNELS))

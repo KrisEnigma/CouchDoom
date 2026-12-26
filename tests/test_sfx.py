@@ -1,10 +1,14 @@
+import ctypes
+import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 import struct
+import pygame
 import pytest
 
 import couch_doom.sfx as sfx
-from couch_doom.sfx import Sfx, _source_iwad
+from couch_doom.sfx import Sfx, _source_iwad, let_sounds_end_alone
 
 
 def write_wad(path: Path, lumps: dict[str, bytes]) -> None:
@@ -121,3 +125,33 @@ def test_easter_egg_sound_uses_powerup_pickup_then_bundled(monkeypatch, tmp_path
     else:
         assert result.sounds["secret"].data.endswith(bytes([expected_tag]) * 20)
     assert len(loaded) == 6
+
+
+def test_a_sound_ends_while_python_is_busy():
+    """The audio thread waited for Python at the end of each sound, and broke up when a screen was opening."""
+    pygame.mixer.quit()
+    pygame.mixer.init(44100, 32, 2, 1024)
+    try:
+        assert let_sounds_end_alone()
+        channel = pygame.mixer.Channel(0)
+        for _ in range(3):  # the channel keeps each sound until the next one
+            channel.play(pygame.mixer.Sound(buffer=bytes(44100 * 8 // 50)))
+            end = time.monotonic() + 5
+            while channel.get_busy() and time.monotonic() < end:
+                time.sleep(0.005)
+            assert not channel.get_busy()
+        library = ctypes.CDLL("SDL2_mixer.dll" if sys.platform == "win32" else pygame.mixer.__file__)
+        busy = ctypes.PyDLL(library._name).Mix_Playing  # a call that keeps Python to itself
+        channel.play(pygame.mixer.Sound(buffer=bytes(44100 * 8 // 50)))
+        pygame.mixer.Channel(1).play(pygame.mixer.Sound(buffer=bytes(44100 * 8 // 5)))  # stuck if the first one's end is
+        interval = sys.getswitchinterval()
+        sys.setswitchinterval(10)  # nor does this thread hand it over
+        try:
+            end = time.monotonic() + 3
+            while busy(1) and time.monotonic() < end:
+                pass
+            assert not busy(1)
+        finally:
+            sys.setswitchinterval(interval)
+    finally:
+        pygame.mixer.quit()

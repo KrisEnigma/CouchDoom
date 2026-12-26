@@ -1,13 +1,16 @@
 """Launcher UI sounds from a Doom-family IWAD or the bundled Freedoom fallback."""
 from __future__ import annotations
 
+import ctypes
 import io
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
 
 import pygame
 
+from . import log
 from .archive import Wad, open_archive
 from .config import ASSET_DIR
 from .options import Options
@@ -29,6 +32,24 @@ IWAD_NAMES = {
     "freedoom1.wad", "freedoom2.wad", "freedm.wad",
 }
 FREEDOOM_SOUNDS = ASSET_DIR / "freedoom"
+
+
+def let_sounds_end_alone() -> bool:
+    """Keep the audio thread from waiting for Python each time a sound ends. Call it after every mixer start.
+
+    pygame asks to be told, on the audio thread, only to let go of the sound (and for queues and end events, which
+    aren't used here). That needs Python, which can be busy for longer than the audio buffer lasts while a screen
+    opens: the sound that was ending came out broken up. Without the notice, a channel keeps its sound until its next one."""
+    try:
+        # Elsewhere than on Windows, looking in pygame's own module finds the SDL_mixer it is linked to, wherever it is.
+        library = ctypes.CDLL("SDL2_mixer.dll" if sys.platform == "win32" else pygame.mixer.__file__)
+        library.Mix_ChannelFinished.argtypes = [ctypes.c_void_p]
+        library.Mix_ChannelFinished.restype = None
+        library.Mix_ChannelFinished(None)
+        return True
+    except (OSError, AttributeError, TypeError) as exc:
+        log.write("sound", f"the audio thread still waits for Python: {exc!r}")
+        return False
 
 
 def _dmx_to_wav(data: bytes) -> bytes | None:
