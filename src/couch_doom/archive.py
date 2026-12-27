@@ -16,6 +16,7 @@ from . import sevenzip
 ZIP_EXTS = {".pk3", ".ipk3", ".zip", ".pke"} | sevenzip.EXTS
 WAD_EXTS = {".wad", ".iwad"}
 _MAPINFO = ("zmapinfo", "mapinfo")
+_MAX_LUMPS = 1 << 20  # far above any real WAD; a corrupt count must not decide how much is read
 _INCLUDE_RE = re.compile(rb'^\s*include\s+"?([^"\s]+)"?', re.IGNORECASE | re.MULTILINE)
 
 
@@ -154,6 +155,8 @@ class Wad:
         magic, count, offset = struct.unpack("<4sii", self.f.read(12))
         if magic not in (b"IWAD", b"PWAD"):
             raise ValueError("not a wad")
+        if not 0 <= count <= _MAX_LUMPS or offset < 0:
+            raise ValueError("corrupt wad directory")
         self.f.seek(offset)
         raw = self.f.read(16 * count)
         lumps: dict[str, tuple[int, int]] = {}
@@ -220,26 +223,24 @@ class Zip:
     def read(self, real: str) -> bytes:
         return self.z.read(real)
 
-    def lump(self, name: str, folders: tuple[str, ...] = ("",)) -> bytes | None:
-        """Exact path first, then a file with that stem (any extension) inside one of `folders`."""
+    def _find(self, name: str, folders: tuple[str, ...]) -> str | None:
+        """Exact path first, then a file with that stem (any extension) inside one of `folders`, in their order."""
         lname = name.lower().replace("\\", "/")
         if lname in self.names:
-            return self.read(self.names[lname])
+            return self.names[lname]
         stem = Path(lname).stem
         for folder in folders:
             for n, real in self.names.items():
                 if n.startswith(folder) and "/" not in n[len(folder):] and Path(n).stem == stem:
-                    return self.read(real)
+                    return real
         return None
 
+    def lump(self, name: str, folders: tuple[str, ...] = ("",)) -> bytes | None:
+        real = self._find(name, folders)
+        return None if real is None else self.read(real)
+
     def lump_source(self, name: str, folders: tuple[str, ...] = ("",)) -> ArchiveSource | None:
-        lname = name.lower().replace("\\", "/")
-        real = self.names.get(lname)
-        if real is None:
-            stem = Path(lname).stem
-            real = next((candidate for n, candidate in self.names.items()
-                         if any(n.startswith(folder) and "/" not in n[len(folder):] for folder in folders)
-                         and Path(n).stem == stem), None)
+        real = self._find(name, folders)
         if real is None:
             return None
         info = self.z.getinfo(real)

@@ -146,7 +146,7 @@ B always goes back: it closes an open panel or the on-screen keyboard, or clears
 - After 120 seconds without input on the list, idle attract mode shows a full-bleed slideshow of your presets' title art with gentle panning, logos and each slide's title music. Every game comes up once before any repeats, and a wall of covers from your library slides past after every five games and at the end of each round (it needs about six games with different title art). Any button, key or click wakes it; mouse motion and Alt-Tabbing don't. Change the timer from the menu, or set `attract_seconds` (0 turns it off) and `attract_music` (`slide`, `keep` or `off`) in `state/settings.ini`.
 - As a title track starts, its name shows for a few seconds at the bottom of the list, or in a card in attract mode. The name and artist come from the file or a built-in list of known tracks; otherwise you see the game it's from.
 - Title tracks are leveled to a consistent loudness, with smooth volume fades when attract mode starts and ends.
-- WAD, PK3 and IPK3 files are supported; PK7 isn't.
+- WAD, PK3, IPK3, PK7, IPK7 and 7z files are supported.
 
 ![Ancient Aliens' readme in the info sheet](docs/screenshots/readme.jpg)
 

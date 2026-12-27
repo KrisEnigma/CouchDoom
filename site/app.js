@@ -518,10 +518,14 @@ function initGallery() {
   const lightboxNext = document.getElementById("lightbox-next");
   if (!lightbox || !lightboxClose) return;
 
+  let lightboxOpener = null;
+
   const closeLightbox = () => {
     lightbox.hidden = true;
     activeLightboxIndex = -1;
     document.body.style.overflow = "";
+    lightboxOpener?.focus();
+    lightboxOpener = null;
   };
 
   document.querySelectorAll(".shot-trigger").forEach((btn) => {
@@ -531,6 +535,7 @@ function initGallery() {
       const idx = visibleCards.indexOf(card);
       if (idx === -1) return;
 
+      lightboxOpener = btn;
       showLightboxAt(idx);
       lightbox.hidden = false;
       document.body.style.overflow = "hidden";
