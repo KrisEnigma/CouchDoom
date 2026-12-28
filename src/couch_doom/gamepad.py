@@ -246,6 +246,9 @@ class Input:
         self._held.pop(source, None)
 
     def _axis(self, source: tuple, value: float, neg: Action, pos: Action, now: float, out: list[Action]) -> None:
+        # A tilted push crosses the threshold on both axes. The direction that got there first keeps the stick.
+        if source not in self._held and (*source[:2], 1 - source[2]) in self._held:
+            return
         if value <= -STICK_THRESHOLD:
             self._press(source, neg, now, out)
         elif value >= STICK_THRESHOLD:
