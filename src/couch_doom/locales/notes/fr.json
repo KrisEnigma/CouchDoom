@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Corrigé sous Linux et Steam Deck : UZDoom et GZDoom installés depuis Discover ou Flathub pouvaient afficher l'erreur « Hooking has failed somewhere! » au lancement depuis le mode Jeu de Steam.",
-    "L'avis de mise à jour ne s'affiche plus quand une version ne change rien sur votre système. Vous pouvez toujours l'installer depuis l'Aide."
+  "1.4.8": [
+    "Écrans tactiles : faites glisser une liste avec le doigt, ou avec la souris, pour la faire défiler.",
+    "Corrigé : un glissement depuis le preset sélectionné lançait le jeu. Les appuis et les clics comptent maintenant au relâchement.",
+    "Corrigé : en poussant le stick un peu en diagonale, vous pouviez vous déplacer dans deux directions à la fois.",
+    "Corrigé : les sons du menu pouvaient être hachés à l'ouverture d'un écran."
   ]
 }

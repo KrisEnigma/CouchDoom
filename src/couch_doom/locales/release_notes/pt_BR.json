@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Telas sensíveis ao toque**: arraste uma lista com o dedo, ou com o mouse, para rolá-la.",
+    "**Corrigido**: arrastar a partir do preset selecionado iniciava o jogo. Toques e cliques agora contam ao soltar.",
+    "**Corrigido**: ao empurrar o analógico um pouco na diagonal, você podia se mover em duas direções ao mesmo tempo.",
+    "**Corrigido**: os sons do menu podiam sair picotados quando uma tela era aberta."
+  ],
   "1.4.7": [
     "**Corrigido no Linux e no Steam Deck**: o UZDoom e o GZDoom do Discover ou Flathub podiam mostrar o erro “Hooking has failed somewhere!” ao serem iniciados pelo Modo Jogo da Steam.",
     "O aviso de atualização agora **não aparece** quando uma versão não muda nada no seu sistema. Você ainda pode instalá-la pela Ajuda."

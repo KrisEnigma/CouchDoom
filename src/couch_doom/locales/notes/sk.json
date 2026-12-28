@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Opravené v Linuxe a na Steam Decku: UZDoom a GZDoom z Discoveru alebo Flathubu mohli pri spustení z herného režimu Steamu zobraziť chybu „Hooking has failed somewhere!“.",
-    "Oznámenie o aktualizácii sa teraz nezobrazí, keď nová verzia nič nemení vo vašom systéme. Nainštalovať ju môžete naďalej z Pomoci."
+  "1.4.8": [
+    "Dotykové obrazovky: zoznam posuniete ťahaním prstom alebo myšou.",
+    "Opravené: ťahanie od vybranej predvoľby spúšťalo hru. Ťuknutia a kliknutia sa teraz počítajú až pri uvoľnení.",
+    "Opravené: pri mierne šikmom vychýlení páčky ste sa mohli pohnúť v dvoch smeroch naraz.",
+    "Opravené: zvuky menu mohli byť pri otvorení obrazovky trhané."
   ]
 }

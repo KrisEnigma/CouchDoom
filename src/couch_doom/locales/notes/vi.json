@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Đã sửa trên Linux và Steam Deck: UZDoom và GZDoom cài từ Discover hoặc Flathub có thể hiện lỗi “Hooking has failed somewhere!” khi khởi chạy từ Chế độ chơi game của Steam.",
-    "Thông báo cập nhật giờ không hiện nếu bản phát hành không thay đổi gì trên hệ thống của bạn. Bạn vẫn có thể cài bản đó từ Trợ giúp."
+  "1.4.8": [
+    "Màn hình cảm ứng: kéo danh sách bằng ngón tay hoặc chuột để cuộn.",
+    "Đã sửa: trước đây, kéo từ preset đang chọn sẽ khởi động trò chơi. Giờ đây thao tác chạm và nhấp chỉ được tính khi bạn thả ra.",
+    "Đã sửa: đẩy cần analog hơi chéo có thể khiến bạn di chuyển theo hai hướng cùng lúc.",
+    "Đã sửa: âm thanh menu có thể bị ngắt quãng khi mở một màn hình trong menu."
   ]
 }

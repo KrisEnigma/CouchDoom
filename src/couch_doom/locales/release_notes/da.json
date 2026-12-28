@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Touchskærme**: træk en liste med fingeren eller musen for at rulle den.",
+    "**Rettet**: hvis du begyndte at trække på det valgte preset, startede spillet. Tryk og klik tæller nu først, når du slipper.",
+    "**Rettet**: hvis du skubbede styrepinden lidt på skrå, kunne du flytte dig i to retninger på én gang.",
+    "**Rettet**: menulyde kunne hakke, når en ny side blev åbnet."
+  ],
   "1.4.7": [
     "**Rettet på Linux og Steam Deck**: UZDoom og GZDoom fra Discover eller Flathub kunne vise fejlen “Hooking has failed somewhere!”, når de blev startet fra Steams spiltilstand.",
     "Opdateringsbeskeden **vises ikke** længere, når en version ikke ændrer noget på dit system. Du kan stadig installere versionen fra Hjælp."

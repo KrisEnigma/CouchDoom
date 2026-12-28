@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Behoben unter Linux und auf dem Steam Deck: UZDoom und GZDoom aus Discover oder Flathub konnten den Fehler „Hooking has failed somewhere!“ anzeigen, wenn sie im Spielmodus von Steam gestartet wurden.",
-    "Der Update-Hinweis erscheint nicht mehr, wenn eine Version auf deinem System nichts ändert. Du kannst sie weiterhin über die Hilfe installieren."
+  "1.4.8": [
+    "Touchscreens: Ziehe eine Liste mit dem Finger oder der Maus, um zu scrollen.",
+    "Behoben: Wer vom ausgewählten Preset aus zog, startete das Spiel. Tippen und Klicken zählen jetzt erst beim Loslassen.",
+    "Behoben: Wenn du den Stick leicht schräg bewegt hast, konnte sich die Auswahl in zwei Richtungen zugleich bewegen.",
+    "Behoben: Menütöne konnten abgehackt klingen, wenn sich eine neue Ansicht öffnete."
   ]
 }

@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Pekskärmar**: dra en lista med fingret eller musen för att rulla den.",
+    "**Åtgärdat**: om du började dra på det valda förvalet startade spelet. Tryck och klick räknas nu först när du släpper.",
+    "**Åtgärdat**: om du förde spaken lite snett kunde du flytta dig i två riktningar samtidigt.",
+    "**Åtgärdat**: menyljud kunde hacka när en ny vy öppnades."
+  ],
   "1.4.7": [
     "**Åtgärdat i Linux och på Steam Deck**: UZDoom och GZDoom från Discover eller Flathub kunde visa felet ”Hooking has failed somewhere!” när de startades från Steams spelläge.",
     "Uppdateringsmeddelandet **visas inte** längre när en version inte ändrar något på ditt system. Du kan fortfarande installera den från Hjälp."

@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Zasloni osjetljivi na dodir**: povuci popis prstom ili mišem za pomicanje.",
+    "**Ispravljeno**: povlačenje s odabranog profila pokretalo je igru. Dodiri i klikovi sada se računaju tek kad pustiš.",
+    "**Ispravljeno**: ako bi palicu gurnuo malo ukoso, odabir se mogao pomaknuti u dva smjera odjednom.",
+    "**Ispravljeno**: zvukovi izbornika mogli su zapinjati pri otvaranju zaslona."
+  ],
   "1.4.7": [
     "**Ispravljeno na Linuxu i Steam Decku**: UZDoom i GZDoom iz Discovera ili Flathuba mogli su prikazati pogrešku „Hooking has failed somewhere!” kad se pokrenu iz Steamova načina za igranje.",
     "Obavijest o ažuriranju sada se **ne prikazuje** kad izdanje ne mijenja ništa na tvom sustavu. I dalje ga možeš instalirati iz Pomoći."

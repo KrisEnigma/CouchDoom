@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Ecrane tactile**: trage o listă cu degetul sau cu mouse-ul ca să o derulezi.",
+    "**Remediat**: dacă trăgeai pornind de pe presetul selectat, jocul pornea. Atingerile și clicurile contează acum când ridici degetul sau eliberezi butonul.",
+    "**Remediat**: dacă împingeai stickul puțin în diagonală, te puteai mișca în două direcții deodată.",
+    "**Remediat**: sunetele meniului se puteau auzi întrerupt când se deschidea un ecran din meniu."
+  ],
   "1.4.7": [
     "**Remediat pe Linux și Steam Deck**: UZDoom și GZDoom din Discover sau Flathub puteau afișa eroarea „Hooking has failed somewhere!” când erau pornite din modul de joc Steam.",
     "Anunțul de actualizare **nu mai apare** când o versiune nu schimbă nimic pe sistemul tău. O poți instala în continuare din Ajutor."

@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Diperbaiki di Linux dan Steam Deck: UZDoom dan GZDoom dari Discover atau Flathub bisa menampilkan galat “Hooking has failed somewhere!” saat dijalankan dari Mode Game Steam.",
-    "Pemberitahuan pembaruan kini tidak muncul jika sebuah rilis tidak mengubah apa pun di sistem Anda. Anda tetap bisa memasangnya dari Bantuan."
+  "1.4.8": [
+    "Layar sentuh: seret daftar dengan jari, atau dengan mouse, untuk menggulirnya.",
+    "Diperbaiki: menyeret dari preset yang dipilih malah memulai game. Ketukan dan klik kini dihitung saat Anda mengangkat jari atau melepas tombol.",
+    "Diperbaiki: mendorong stik sedikit miring bisa menggerakkan pilihan ke dua arah sekaligus.",
+    "Diperbaiki: suara menu bisa terputus-putus saat sebuah layar menu dibuka."
   ]
 }

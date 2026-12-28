@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Zasloni na dotik**: seznam premakneš tako, da ga povlečeš s prstom ali miško.",
+    "**Popravljeno**: vlečenje z izbrane prednastavitve je zagnalo igro. Dotiki in kliki zdaj štejejo šele, ko spustiš.",
+    "**Popravljeno**: če si palico potisnil malo poševno, si se lahko premaknil v dve smeri hkrati.",
+    "**Popravljeno**: zvoki menija so se lahko zatikali, ko se je odprl zaslon."
+  ],
   "1.4.7": [
     "**Popravljeno v Linuxu in na Steam Decku**: UZDoom in GZDoom iz Discoverja ali Flathuba sta lahko ob zagonu iz igralnega načina Steama prikazala napako »Hooking has failed somewhere!«.",
     "Obvestilo o posodobitvi se zdaj **ne prikaže**, kadar izdaja v tvojem sistemu ničesar ne spremeni. Še vedno jo lahko namestiš iz Pomoči."

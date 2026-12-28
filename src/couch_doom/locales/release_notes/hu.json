@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Érintőképernyők**: húzz egy listát az ujjaddal vagy az egérrel a görgetéshez.",
+    "**Javítva**: ha a kijelölt profilról indítottad a húzást, elindult a játék. Az érintés és a kattintás most már csak elengedéskor számít.",
+    "**Javítva**: ha az analóg kart kissé átlósan toltad, egyszerre két irányba is mozoghattál.",
+    "**Javítva**: a menühangok akadozhattak, amikor megnyílt egy képernyő."
+  ],
   "1.4.7": [
     "**Javítva Linuxon és Steam Decken**: a Discoverből vagy a Flathubról telepített UZDoom és GZDoom „Hooking has failed somewhere!” hibát jeleníthetett meg, ha a Steam játékmódjából indítottad.",
     "A frissítési értesítés mostantól **nem jelenik meg**, ha egy verzió semmit sem változtat a rendszereden. A Súgóból továbbra is telepítheted."

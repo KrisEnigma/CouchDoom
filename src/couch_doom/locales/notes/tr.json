@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Linux ve Steam Deck'te düzeltildi: Discover veya Flathub'dan kurulan UZDoom ve GZDoom, Steam'in Oyun Modu'ndan başlatıldığında “Hooking has failed somewhere!” hatasını gösterebiliyordu.",
-    "Bir sürüm sisteminde hiçbir şeyi değiştirmiyorsa güncelleme bildirimi artık görünmüyor. O sürümü yine de Yardım'dan kurabilirsin."
+  "1.4.8": [
+    "Dokunmatik ekranlar: listeyi kaydırmak için parmağınla veya fareyle sürükle.",
+    "Düzeltildi: seçili önayardan başlayarak sürüklemek oyunu başlatıyordu. Dokunma ve tıklamalar artık bıraktığında sayılıyor.",
+    "Düzeltildi: analog çubuğu biraz çapraz ittiğinde aynı anda iki yöne hareket edebiliyordun.",
+    "Düzeltildi: bir ekran açılırken menü sesleri kesik kesik çıkabiliyordu."
   ]
 }

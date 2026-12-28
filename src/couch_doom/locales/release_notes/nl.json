@@ -1,4 +1,10 @@
 {
+  "1.4.8": [
+    "**Touchscreens**: sleep een lijst met je vinger of met de muis om te scrollen.",
+    "**Opgelost**: slepen vanaf de geselecteerde preset startte het spel. Tikken en klikken tellen nu pas als je loslaat.",
+    "**Opgelost**: als je de stick een beetje schuin duwde, kon je in twee richtingen tegelijk bewegen.",
+    "**Opgelost**: menugeluiden konden haperen als er een scherm werd geopend."
+  ],
   "1.4.7": [
     "**Opgelost op Linux en Steam Deck**: UZDoom en GZDoom uit Discover of Flathub konden de fout “Hooking has failed somewhere!” tonen als je ze startte vanuit de gamemodus van Steam.",
     "De updatemelding **verschijnt niet** meer als een versie niets verandert op jouw systeem. Je kunt die versie nog wel installeren via Help."

@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Corregit a Linux i Steam Deck: UZDoom i GZDoom de Discover o Flathub podien mostrar l'error «Hooking has failed somewhere!» en iniciar-los des del mode de joc de Steam.",
-    "L'avís d'actualització ara no apareix quan una versió no canvia res al teu sistema. La pots instal·lar igualment des de l'Ajuda."
+  "1.4.8": [
+    "Pantalles tàctils: arrossega una llista amb el dit, o amb el ratolí, per desplaçar-la.",
+    "Corregit: arrossegar des del predefinit seleccionat iniciava el joc. Els tocs i els clics ara compten quan deixes anar.",
+    "Corregit: en empènyer el joystick una mica en diagonal, et podies moure en dues direccions alhora.",
+    "Corregit: els sons del menú es podien entretallar quan s'obria una pantalla."
   ]
 }

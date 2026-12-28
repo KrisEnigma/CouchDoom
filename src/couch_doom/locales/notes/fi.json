@@ -1,6 +1,8 @@
 {
-  "1.4.7": [
-    "Korjattu Linuxissa ja Steam Deckissä: Discoverista tai Flathubista asennetut UZDoom ja GZDoom saattoivat näyttää virheen ”Hooking has failed somewhere!”, kun ne käynnistettiin Steamin pelitilasta.",
-    "Päivitysilmoitus ei enää näy, kun versio ei muuta mitään järjestelmässäsi. Voit silti asentaa kyseisen version Ohjeesta."
+  "1.4.8": [
+    "Kosketusnäytöt: vieritä luetteloa vetämällä sitä sormella tai hiirellä.",
+    "Korjattu: valitusta esiasetuksesta vetäminen käynnisti pelin. Napautus tai napsautus lasketaan nyt vasta, kun päästät irti.",
+    "Korjattu: jos työnsit sauvaa hieman vinosti, valinta saattoi liikkua kahteen suuntaan yhtä aikaa.",
+    "Korjattu: valikkoäänet saattoivat pätkiä, kun näkymä avautui."
   ]
 }
