@@ -26,8 +26,10 @@ if [ "$GITHUB_REF_TYPE" = tag ]; then
     echo "Run $id is still building this commit"
     sleep "$POLL_SECONDS"
   done
-  if [ "$conclusion" = success ]; then
-    ready=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '[.artifacts[] | select(.expired | not)] | length')
+  # A run whose macOS arm64 retry succeeded still reports conclusion=failure because the earlier attempt failed.
+  # Every target uploads its artifact only after a clean build, so having all 5 distinct artifacts means the run is complete.
+  if [ "$conclusion" = success ] || [ "$conclusion" = failure ]; then
+    ready=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '[.artifacts[] | select(.expired | not) | .name] | unique | length')
     if [ "$ready" = "$TARGETS" ]; then run="$id" build=false; fi
   fi
 elif [ "$GITHUB_EVENT_NAME" = push ]; then

@@ -1,0 +1,104 @@
+name: Build macOS arm64
+
+# Reusable job called by release.yml so macOS arm64 can retry across runner pools when GitHub has no Mac free.
+on:
+  workflow_call:
+    inputs:
+      os:
+        required: true
+        type: string
+      name:
+        required: true
+        type: string
+    outputs:
+      started:
+        description: "Set to 'true' once a hosted runner actually picks up the job."
+        value: ${{ jobs.build.outputs.started }}
+
+jobs:
+  build:
+    runs-on: ${{ inputs.os }}
+    outputs:
+      started: ${{ steps.boot.outputs.started }}
+    env:
+      # tinysoundfont compiles on the runner and would otherwise target the runner's own macOS (15 or 26), failing to load on older Macs.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - id: boot
+        run: echo "started=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # The patched tinysoundfont wheel compiles from source. Keep the wheel; the cache key changes with the patch.
+      - uses: actions/cache@v6
+        with:
+          path: .ci/wheels
+          key: tsf-macos-arm64-11.0-${{ hashFiles('packaging/install_tinysoundfont.py') }}
+
+      - name: Install
+        shell: bash
+        env:
+          COUCHDOOM_WHEEL_DIR: ${{ github.workspace }}/.ci/wheels
+        run: |
+          python -m pip install -r requirements.txt pyinstaller pillow
+          python packaging/install_tinysoundfont.py
+
+      - name: Install DMG tooling
+        run: brew install create-dmg
+
+      - name: Build
+        run: python -m PyInstaller --noconfirm --clean --distpath dist --workpath build packaging/CouchDoom.spec
+
+      - name: Package
+        id: pkg
+        shell: bash
+        run: |
+          name="CouchDoom-${{ inputs.name }}-macos-arm64"
+          mkdir -p "stage/CouchDoom"
+          python packaging/make_changelog_txt.py CHANGELOG.md stage/CouchDoom/CHANGELOG.txt
+          cp -R dist/CouchDoom.app stage/CouchDoom/
+          cp "packaging/How to use.txt" LICENSE stage/CouchDoom/
+          # ditto keeps the bundle's symlinks and ad-hoc signature intact; plain zip breaks them.
+          ditto -c -k --keepParent stage/CouchDoom "$name.zip"
+          # Keep the ZIP for the updater and create a compact drag-to-Applications installer image.
+          # Installed after the build so PyInstaller cannot bundle it.
+          python -m pip install numpy
+          python packaging/make_dmg_background.py
+          mkdir -p stage-dmg
+          cp -R dist/CouchDoom.app stage-dmg/
+          create-dmg \
+            --volname "CouchDoom" \
+            --background "$PWD/packaging/dmg-background.png" \
+            --window-size 640 360 \
+            --icon-size 72 \
+            --text-size 11 \
+            --icon "CouchDoom.app" 160 198 \
+            --hide-extension "CouchDoom.app" \
+            --app-drop-link 480 198 \
+            --no-internet-enable \
+            "$name.dmg" stage-dmg
+          python - "$name" <<'PY'
+          import hashlib, pathlib, sys
+          name = sys.argv[1]
+          for suffix in (".zip", ".dmg"):
+              archive = pathlib.Path(name + suffix)
+              if not archive.exists():
+                  continue
+              digest = hashlib.sha256()
+              with archive.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              archive.with_name(archive.name + ".sha256").write_text(f"{digest.hexdigest()}  {archive.name}\n", encoding="ascii")
+          PY
+          echo "file=$name.*" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CouchDoom-macos-arm64
+          path: ${{ steps.pkg.outputs.file }}

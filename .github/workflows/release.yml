@@ -39,9 +39,6 @@ jobs:
         include:
           - os: windows-latest
             target: windows-x64
-          - os: macos-15
-            target: macos-arm64
-            deploy: "11.0"
           # GitHub's Intel Mac runner; Intel Macs top out at macOS 26, so this target has a limited lifespan.
           - os: macos-15-intel
             target: macos-x64
@@ -170,12 +167,59 @@ jobs:
           name: CouchDoom-${{ matrix.target }}
           path: ${{ steps.pkg.outputs.file }}
 
+  # GitHub's hosted Apple Silicon runners often drop jobs after ~15 min with no runner acquired.
+  # Alternate macos-15 and macos-26 up to 4 times, retrying only when the previous attempt never started.
+  macos-arm64-1:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    uses: ./.github/workflows/build-macos-arm64.yml
+    with:
+      os: macos-15
+      name: ${{ needs.plan.outputs.name }}
+
+  macos-arm64-2:
+    needs: [plan, macos-arm64-1]
+    if: >-
+      !cancelled() && needs.plan.outputs.build == 'true'
+      && needs.macos-arm64-1.result == 'failure' && needs.macos-arm64-1.outputs.started != 'true'
+    uses: ./.github/workflows/build-macos-arm64.yml
+    with:
+      os: macos-26
+      name: ${{ needs.plan.outputs.name }}
+
+  macos-arm64-3:
+    needs: [plan, macos-arm64-2]
+    if: >-
+      !cancelled() && needs.plan.outputs.build == 'true'
+      && needs.macos-arm64-2.result == 'failure' && needs.macos-arm64-2.outputs.started != 'true'
+    uses: ./.github/workflows/build-macos-arm64.yml
+    with:
+      os: macos-15
+      name: ${{ needs.plan.outputs.name }}
+
+  macos-arm64-4:
+    needs: [plan, macos-arm64-3]
+    if: >-
+      !cancelled() && needs.plan.outputs.build == 'true'
+      && needs.macos-arm64-3.result == 'failure' && needs.macos-arm64-3.outputs.started != 'true'
+    uses: ./.github/workflows/build-macos-arm64.yml
+    with:
+      os: macos-26
+      name: ${{ needs.plan.outputs.name }}
+
   publish:
-    needs: [plan, build]
+    needs: [plan, build, macos-arm64-1, macos-arm64-2, macos-arm64-3, macos-arm64-4]
     # Either this run built all the packages, or an earlier one did.
     if: >-
       !cancelled() && github.ref_type == 'tag' && needs.plan.result == 'success'
-      && (needs.build.result == 'success' || (needs.build.result == 'skipped' && needs.plan.outputs.run != ''))
+      && (
+        (needs.build.result == 'success'
+          && (needs.macos-arm64-1.result == 'success'
+              || needs.macos-arm64-2.result == 'success'
+              || needs.macos-arm64-3.result == 'success'
+              || needs.macos-arm64-4.result == 'success'))
+        || (needs.build.result == 'skipped' && needs.plan.outputs.run != '')
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: write
