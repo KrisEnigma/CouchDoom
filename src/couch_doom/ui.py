@@ -5958,6 +5958,13 @@ class App:
             self.menu_sel = index
             self._sound("move")
 
+    def _draw_turn_arrow(self, cx: int, rect: pygame.Rect, step: int, click: Callable[[], None]) -> None:
+        """An arrow at the left (-1) or right (1) of a value that changes in place, to click as well."""
+        half, cy = int(6 * self.s), rect.centery
+        points = [(cx - step * half // 2, cy - half), (cx + step * half // 2, cy), (cx - step * half // 2, cy + half)]
+        canvas.lines(self.screen, self.theme.label, False, points, max(1, int(2 * self.s)))
+        self.hits.append(Hit(pygame.Rect(cx - 2 * half, rect.y, 4 * half, rect.height), click))
+
     def _draw_menu(self, now: float) -> None:
         s = self.s
         t = _ease_out((now - self.menu_opened) / 0.2)
@@ -6025,7 +6032,11 @@ class App:
             if value:
                 value_font = self._font(22)
                 badge = self._text(value, value_font, self.theme.label if on else TEXT if selected else MUTED)
-                self.screen.blit(badge, (rect.right - badge.get_width() - int(22 * s), self._text_top(value_font, pill.centery)))
+                left = rect.right - badge.get_width() - int(46 * s)
+                self.screen.blit(badge, (left, self._text_top(value_font, pill.centery)))
+                if selected:
+                    self._draw_turn_arrow(left - int(18 * s), pill, -1, lambda: self._set_menu_option(-1))
+                    self._draw_turn_arrow(rect.right - int(28 * s), pill, 1, lambda: self._set_menu_option(1))
             y += row_h
 
     def _draw_picker(self, now: float) -> None:

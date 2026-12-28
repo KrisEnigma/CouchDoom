@@ -1144,3 +1144,32 @@ def test_hand_cursor_and_highlight_only_over_clickable_areas(monkeypatch):
     app.mouse_pos = (20, 20)  # outside the panel: a click closes it, but nothing there looks clickable
     app._update_hot()
     assert cursors[-1] == ui.pygame.SYSTEM_CURSOR_ARROW and not app._hot(button)
+
+
+def test_menu_setting_arrows_step_back_and_forward():
+    ui.pygame.font.init()
+    app = make_app()
+    app.s = 1.0
+    app.w, app.h, app.margin, app.footer_h = 1920, 1080, 72, 64
+    app.screen = ui.pygame.Surface((app.w, app.h))
+    app._fonts = {}
+    app._text_cache = {}
+    app.windowed = False
+    app.reload = None
+    app.menu_status, app.menu_status_at = "", 0.0
+    app._warm_status = lambda _now: ""
+    app.mode = "menu"
+    app.menu_opened = 0.0
+    app.menu_sel = [key for key, _ in app._menu_items()].index("attract")
+    app._attract_after = 60.0
+    app.state.set_attract_seconds = lambda _s: None
+    app.hits = []
+
+    app._draw_menu(1.0)
+    arrows = [h for h in app.hits if h.rect.width == 24]
+    assert len(arrows) == 2
+
+    arrows[0].click()
+    assert app._attract_after == 30.0
+    arrows[1].click()
+    assert app._attract_after == 60.0
