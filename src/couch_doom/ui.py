@@ -226,6 +226,12 @@ LOGO_MAX_H = 168  # design px; menu logos are compact, so they need more height 
 INFO_SLIDE_SECONDS = 0.22
 INFO_STICK_LINES_PER_SEC = 48
 MUSIC_CHANNELS, MOVE_CHANNEL = (0, 1), 2
+# Touch, as RetroArch's menu does it: a tap counts when the finger lifts, unless it moved a tenth of an inch first.
+SWIPE_KINDS = {"list": "list", "browse": "browser", "info": "info", "help": "help", "whatsnew": "whatsnew"}
+DRAG_START = 10  # pixels at 1080p
+SWIPE_SMOOTHING = 0.05  # seconds of movement a flick's speed is measured over
+GLIDE_KEPT = 0.96  # of the speed, each 60th of a second
+GLIDE_STOP = 40  # pixels a second at 1080p
 MOUSE_EVENTS = {pygame.MOUSEMOTION, pygame.MOUSEWHEEL, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP}
 FONTS = ASSET_DIR / "fonts"
 PROGRAM = ".exe" if os.name == "nt" else "program"
@@ -285,6 +291,21 @@ class Hit:
     click: Callable[[], None]
     hover: Callable[[], None] | None = None
     hand: bool = True  # False for areas that don't look clickable: a panel's own body, the shade around it, scrollbars
+    on_press: bool = False  # a scrollbar answers the press; everything else waits for the release, which may be a drag
+
+
+@dataclass
+class Press:
+    """A finger or the left button, down on something. What it means is known when it moves or lets go."""
+    hit: Hit | None
+    screen: tuple  # what was open: a release over anything else does nothing
+    start: tuple[int, int]
+    kind: str | None  # what a drag from here scrolls
+    y: int
+    value: float = 0.0  # where that is scrolled to
+    dragged: bool = False
+    frame_y: int = 0
+    speed: float = 0.0  # pixels a second over the last few frames
 
 
 def _settle_heap() -> None:
@@ -1144,6 +1165,8 @@ class App:
     update_failed = False  # the last update didn't install, and this start says so
     screen = None  # set per window; the defaults let window code run before (or without) one
     refresh_hz = FALLBACK_FPS
+    press: Press | None = None
+    glide: tuple[str, float, float] | None = None  # what a flick left moving: its kind, where it is, and pixels a second
 
     def __init__(
         self,
@@ -3437,7 +3460,7 @@ class App:
             return False
         if not self.opts or not self.opts.presets:
             return False
-        if self.drag is not None:
+        if self.drag is not None or self.press is not None or self.glide is not None:
             return False
         if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
             return False
@@ -3854,7 +3877,7 @@ class App:
                 why.append("quit_at")
             if self.mode != "list":
                 why.append(f"mode={self.mode}")
-            if self.drag is not None:
+            if self.drag is not None or self.press is not None or self.glide is not None:
                 why.append("drag")
             if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
                 why.append("input")
@@ -4448,6 +4471,7 @@ class App:
 
     def _mouse_off(self) -> None:
         """The pad or keyboard took over: a pointer parked over the art is just clutter."""
+        self.press = self.glide = None
         self.mouse_on = False
         self.mouse_travel = 0
         pygame.mouse.set_visible(False)
@@ -4458,7 +4482,8 @@ class App:
     def _update_hot(self) -> None:
         """Find what the pointer is over before the next frame replaces the areas, so what's drawn can light up.
         Done per frame, not per motion: lists scroll and panels open under a pointer that stays put."""
-        hit = self._hit_at(self.mouse_pos) if self.mouse_on and self.drag is None and pygame.mouse.get_focused() else None
+        still = self.drag is None and self.glide is None and not (self.press and self.press.dragged)
+        hit = self._hit_at(self.mouse_pos) if self.mouse_on and still and pygame.mouse.get_focused() else None
         self.hot_rect = hit.rect if hit else None
         hand = hit is not None and hit.hand
         if self.mouse_on and hand != self._hand:
@@ -4496,11 +4521,17 @@ class App:
             if self.drag:
                 self._drag_to(event.pos[1])
                 return
+            if self.press and not event.buttons[0]:
+                self.press = None
+            if self.press:
+                self._press_moved(event.pos)
+                return
             hit = self._hit_at(event.pos)
             if hit and hit.hover:
                 hit.hover()
         elif t == pygame.MOUSEWHEEL:
             self._mouse_on()
+            self.glide = None
             # SDL already applies OS natural-scrolling direction to event.y; event.flipped only
             # flags that SDL flipped it (for apps wanting raw physical wheel direction).
             notches = -event.y
@@ -4519,17 +4550,85 @@ class App:
                 self._browser_action(Action.UP if notches < 0 else Action.DOWN, wrap=False)
         elif t == pygame.MOUSEBUTTONDOWN:
             self._mouse_on()
+            gliding, self.glide = self.glide, None
             if event.button == pygame.BUTTON_LEFT:
-                if hit := self._hit_at(event.pos):
+                hit = self._hit_at(event.pos)
+                if hit and hit.on_press:
                     hit.click()
+                else:
+                    kind = self._swipes(event.pos, hit)
+                    # A touch on a list that is still moving stops it, and nothing else.
+                    self.press = Press(None if gliding else hit, self._open_screen(), event.pos, kind, event.pos[1],
+                                       self._scroll_value(kind) if kind else 0.0, frame_y=event.pos[1])
             elif event.button in (pygame.BUTTON_RIGHT, pygame.BUTTON_X1):
                 self._on_action(Action.BACK, now)
         elif t == pygame.MOUSEBUTTONUP and event.button == pygame.BUTTON_LEFT:
             self.drag = None
+            press, self.press = self.press, None
+            if press is None or press.screen != self._open_screen():
+                return
+            if not press.dragged:
+                if press.hit:
+                    press.hit.click()
+            elif press.kind and abs(press.speed) >= GLIDE_STOP * self.s:
+                self.glide = (press.kind, press.value, press.speed)
+
+    def _open_screen(self) -> tuple:
+        """Changes when a click recorded earlier would no longer mean the same."""
+        return self.mode, id(self.rows), self.info_tab, self.help_tab, id(self.file_browser and self.file_browser.entries)
+
+    def _swipes(self, pos: tuple[int, int], hit: Hit | None) -> str | None:
+        """What a drag from here scrolls: the open screen's text or list, if it is longer than fits."""
+        kind = SWIPE_KINDS.get(self.mode)
+        if kind not in self.scrollbars:
+            return None
+        if kind == "list":
+            track = self.scrollbars[kind][0]
+            inside = track.top <= pos[1] < track.bottom and self.list_rect.x - int(28 * self.s) <= pos[0] < track.right
+        else:
+            inside = hit is not None and hit.rect.size != self.screen.get_size()  # not the shade around the panel
+        return kind if inside else None
+
+    def _scroll_unit(self, kind: str) -> float:
+        """Pixels in one step of a screen's scroll value: readmes count lines and the file browser rows."""
+        if kind == "info":
+            return self._info_line_h()
+        return int(54 * self.s) if kind == "browser" else 1
+
+    def _press_moved(self, pos: tuple[int, int]) -> None:
+        press = self.press
+        if not press.dragged:
+            if max(abs(pos[0] - press.start[0]), abs(pos[1] - press.start[1])) <= DRAG_START * self.s:
+                press.y = pos[1]
+                return
+            press.dragged = True
+        if press.kind:
+            press.value = self._swipe_to(press.kind, press.value, press.y - pos[1])
+        press.y = pos[1]
+
+    def _swipe_to(self, kind: str, value: float, pixels: float) -> float:
+        """Scroll by that many pixels from `value`, and return where that is: what is shown may be rounded."""
+        if kind not in self.scrollbars:
+            return value
+        value = max(0.0, min(self.scrollbars[kind][2], value + pixels / self._scroll_unit(kind)))
+        self._scroll_to(kind, value)
+        return value
+
+    def _tick_swipe(self, dt: float) -> None:
+        if (press := self.press) and dt > 0:
+            speed = (press.frame_y - press.y) / dt if press.dragged else 0.0
+            press.speed += (speed - press.speed) * (1 - math.exp(-dt / SWIPE_SMOOTHING))
+            press.frame_y = press.y
+        if self.glide:
+            kind, before, speed = self.glide
+            value = self._swipe_to(kind, before, speed * dt)
+            speed *= GLIDE_KEPT ** (dt * 60)
+            going = SWIPE_KINDS.get(self.mode) == kind and value != before and abs(speed) >= GLIDE_STOP * self.s
+            self.glide = (kind, value, speed) if going else None
 
     def _scrollbar(self, kind: str, track: pygame.Rect, thumb_h: int, max_scroll: float) -> None:
         self.scrollbars[kind] = (track, thumb_h, max_scroll)
-        self.hits.append(Hit(self._bar_area(track), lambda: self._start_drag(kind), hand=False))
+        self.hits.append(Hit(self._bar_area(track), lambda: self._start_drag(kind), hand=False, on_press=True))
 
     def _bar_area(self, track: pygame.Rect) -> pygame.Rect:
         """The bar is a few pixels wide; give the pointer a fair target, mostly outward so rows keep their clicks."""
@@ -4563,7 +4662,9 @@ class App:
             return
         track, thumb_h, max_scroll = self.scrollbars[kind]
         frac = (y - grab - track.y) / max(1, track.height - thumb_h)
-        value = max(0.0, min(1.0, frac)) * max_scroll
+        self._scroll_to(kind, max(0.0, min(1.0, frac)) * max_scroll)
+
+    def _scroll_to(self, kind: str, value: float) -> None:
         if kind == "list":
             self.free_scroll = self.scroll = value
         elif kind == "browser":
@@ -6977,6 +7078,7 @@ class App:
                         self._focused, self._focused_at = True, now
                     elif event.type in FOCUS_LOST_EVENTS:
                         self._focused = False
+                        self.press = None  # its release goes to another window
                     if getattr(self, "_attract_active", False):
                         if self._on_window_event(event):
                             continue
@@ -7072,6 +7174,8 @@ class App:
             return False
         if getattr(self.input, "_held", None) or getattr(self.input, "left_y", 0) or getattr(self.input, "right_y", 0):
             return False  # a held direction repeats on a timer; a tilted stick scrolls
+        if self.press is not None or self.glide is not None:
+            return False
         if self.toast is not None or self.drag is not None or self.theme_from is not None:
             return False
         card = getattr(self, "_song_card", None)
@@ -7122,6 +7226,7 @@ class App:
         self._update_art(now)
         self._update_attract(now)
         self._update_music(now)
+        self._tick_swipe(dt)
         if self.mode == "info":
             stick = max(self.input.right_y, self.input.left_y, key=abs) if now >= self.ignore_until else 0.0
             if stick:
