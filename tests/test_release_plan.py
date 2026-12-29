@@ -42,12 +42,13 @@ def test_main_builds_a_version_only_until_it_is_released(tmp_path):
     assert _plan(tmp_path, tagged=True, **main) == {"name": TAG, "build": "false", "run": ""}
 
 
-def test_a_tag_publishes_what_main_built_waiting_for_it_if_needed(tmp_path):
-    runs = ["7 queued -", "7 in_progress -", "7 completed success"]
+@pytest.mark.parametrize("last", ["success", "failure"])  # a retried Mac build leaves the run as failed
+def test_a_tag_publishes_what_main_built_waiting_for_it_if_needed(tmp_path, last):
+    runs = ["7 queued -", "7 in_progress -", f"7 completed {last}"]
     assert _plan(tmp_path, runs) == {"name": TAG, "build": "false", "run": "7"}
 
 
-@pytest.mark.parametrize("runs, packages", [(["- - -"], 0), (["7 completed failure"], 5), (["7 completed cancelled"], 2),
+@pytest.mark.parametrize("runs, packages", [(["- - -"], 0), (["7 completed failure"], 4), (["7 completed cancelled"], 2),
                                             (["7 completed success"], 0), (["7 completed success"], 4)])
 def test_a_tag_builds_for_itself_when_main_left_nothing_complete(tmp_path, runs, packages):
     assert _plan(tmp_path, runs, packages) == {"name": TAG, "build": "true", "run": ""}
